@@ -1,0 +1,90 @@
+menu "ESP32 天气时钟配置 (APP)"
+
+    config APP_WIFI_SSID
+        string "WiFi SSID"
+        default ""
+        help
+            STA 模式的 WiFi 名称。留空则本固件离线运行（只做自检日志）。
+
+    config APP_WIFI_PASSWORD
+        string "WiFi 密码"
+        default ""
+        help
+            STA 模式的 WiFi 密码。
+
+    config APP_TIME_BASE_URL
+        string "时间接口 base URL（留空 = 只用 SNTP）"
+        default ""
+        help
+            实际请求 {base}/api/v1/time。
+
+            **真机必须填一个设备能访问到的地址**（例如 http://192.168.1.10:8080
+            或自建阿里云 ECS 的公网 IP）。设备上的 127.0.0.1 指设备自己，
+            填本机地址等于必然连不上，只会白白等两次 3 秒超时。
+
+            **留空（""）则完全不发起 HTTP**：time_source 直接走 SNTP，
+            启动日志会打印「时间源：仅 SNTP（未配置 HTTP 时间源）」。
+            这是当前没有可用 HTTP 时间服务器时的推荐配置。
+
+            http://127.0.0.1:8080 只对本地 mock（tools/mock_server/time_mock.py）有意义：
+            在开发机上跑 mock，把设备指向开发机 IP + 同一端口。
+            仅用明文 http，避免自签证书/证书链问题；TLS 见 time_source.c 注释。
+
+    config APP_DEVICE_ID
+        string "设备 ID（16 位小写 hex，留空则由 MAC 派生）"
+        default ""
+
+    config APP_DEVICE_KEY
+        string "设备密钥（HMAC-SHA256 校验时间接口 sig，留空则不校验）"
+        default ""
+
+    config APP_WEATHER_KEY
+        string "心知天气 API key（留空则走内置 mock，不发网络请求）"
+        default ""
+
+    config APP_WEATHER_BASE_URL
+        string "心知天气 base URL（留空 = 官方 https://api.seniverse.com）"
+        default ""
+        help
+            两端点按 base + /v3/weather/now.json 与 base + /v3/life/suggestion.json 拼接。
+            留空走官方 https://api.seniverse.com（走 IDF 证书包校验）。
+            填 http 地址（例如 http://127.0.0.1:18081 指向 tools/mock_server/weather_mock.py）
+            时按明文 http 发请求，不初始化 TLS —— 仅用于本地联调/离线开发。
+
+    config APP_WEATHER_INTERVAL_MIN
+        int "天气刷新周期（分钟）"
+        range 5 1440
+        default 30
+        help
+            心知天气免费额度很小：按 10 分钟刷实况+指数约 288 次/天/设备，容易超限。
+            默认 30 分钟 = 48 次/天/设备（实况），指数再按 APP_WEATHER_LIFE_EVERY 降频。
+
+    config APP_WEATHER_LIFE_EVERY
+        int "每 N 轮天气刷新取一次生活指数"
+        range 1 10
+        default 3
+        help
+            生活指数变化慢，不需要跟实况同频。默认每 3 轮取一次：
+            30 分钟实况 48 次/天，指数 16 次/天，合计约 64 次/天/设备。
+
+    config APP_CITY
+        string "城市（心知天气 location 参数）"
+        default "beijing"
+
+    config APP_TZ
+        string "本地时区（POSIX TZ 字符串）"
+        default "CST-8"
+
+    config APP_BLE_PASSKEY
+        int "BLE HID 配对口令（6 位数字）"
+        range 100000 999999
+        default 123456
+        help
+            主机（PC/手机）第一次与本机配对时要输入的 6 位码。
+
+            **这是配对口令，不是密钥**：可以公开、也可以自己改。
+            改了以后新主机要按新口令配对（已经绑定过的主机不受影响）。
+            实现沿用 IDF esp_hid_device 例程的 DISP_ONLY 方式：
+            设备"能显示"口令、由主机侧输入，所以取值必须在 100000..999999。
+
+endmenu

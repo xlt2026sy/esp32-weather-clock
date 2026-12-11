@@ -1,0 +1,20 @@
+{
+  "name": "esp32-weather-clock (ESP-IDF v5.4.4)",
+  "image": "espressif/idf:release-v5.4",
+  "workspaceFolder": "/workspace/esp32-weather-clock",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace/esp32-weather-clock,type=bind,consistency=cached"
+  ],
+  "containerEnv": {
+    "IDF_PATH": "/opt/esp/idf"
+  },
+  "postCreateCommand": "idf.py --version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "espressif.esp-idf-extension",
+        "ms-vscode.cpptools"
+      ]
+    }
+  }
+}

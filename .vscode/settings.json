@@ -1,0 +1,26 @@
+{
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/firmware/build/compile_commands.json",
+  "C_Cpp.default.cStandard": "gnu17",
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/firmware/main",
+    "${workspaceFolder}/firmware/build/config"
+  ],
+  "C_Cpp.errorSquiggles": "enabled",
+  "files.encoding": "utf8",
+  "files.associations": {
+    "*.h": "c",
+    "sdkconfig.defaults": "properties"
+  },
+  "files.exclude": {
+    "**/__pycache__": true
+  },
+  "search.exclude": {
+    "firmware/build": true,
+    "**/__pycache__": true
+  },
+  "python.defaultInterpreterPath": "C:\\Espressif\\python_env\\idf5.4_py3.11_env\\Scripts\\python.exe",
+  "terminal.integrated.defaultProfile.windows": "Windows PowerShell",
+  "editor.rulers": [
+    100
+  ]
+}

@@ -1,0 +1,61 @@
+# ============================================================================
+# ESP32-S3 天气时钟 —— 默认配置（idf.py 首次 configure 时生效）
+# 板型假设：ESP32-S3-DevKitC-1 (N16R8)
+# ============================================================================
+
+# ---- 目标芯片 --------------------------------------------------------------
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_IDF_TARGET_ESP32S3=y
+
+# ---- Flash：8MB，单 app 大分区 ---------------------------------------------
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# ---- PSRAM：故意不开 -------------------------------------------------------
+# 本项目 RAM 占用很小（WiFi + HTTP + cJSON 缓冲），不需要 PSRAM。
+# N16R8 的 8MB PSRAM 是 Octal 模式，若板子实际是 Quad PSRAM 或非 R8 型号，
+# 开启 PSRAM 会导致上电即 panic 重启。故保持关闭，换来"任何 S3 板子都能起来"。
+# CONFIG_SPIRAM is not set
+
+# ---- 日志 ------------------------------------------------------------------
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_DEFAULT_LEVEL=3
+
+# ---- 控制台 / 串口 ---------------------------------------------------------
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# ---- FreeRTOS --------------------------------------------------------------
+# 1kHz tick：每秒 tick 打印与键盘扫描的时序更直观
+CONFIG_FREERTOS_HZ=1000
+
+# ---- 无 managed components：本工程只用 IDF 内建组件 ------------------------
+# 不生成 idf_component.yml，不引入任何外部依赖。
+
+# ---- 蓝牙：BLE HID 键盘（NimBLE + esp_hid device 侧） ----------------------
+# 为什么开这些：hid_kb.c 要把 4x4 键盘当 BLE 键盘用，主机（PC/手机）侧不用装驱动。
+# 全 BLE、不开经典蓝牙：ESP32-S3 本来就没有 BR/EDR，选 NimBLE 是为了省 RAM/flash。
+
+# 蓝牙总开关。不开则 CONFIG_BT_* 全都无效，hid_kb_init() 会退化为"键盘禁用"。
+CONFIG_BT_ENABLED=y
+# host 选 NimBLE（只做 BLE，体积小于 Bluedroid；Bluedroid 是 dual-mode 栈）。
+CONFIG_BT_NIMBLE_ENABLED=y
+# 用芯片内置的 BLE 控制器（不走外部 HCI/UART），S3 的常规选择。
+CONFIG_BT_CONTROLLER_ENABLED=y
+# NimBLE 自带的 HID over GATT 服务：esp_hid 的 device 侧（src/nimble_hidd.c）
+# 靠它建 HID Service/Report Map 等描述符；不开则 esp_hid 只编 host 侧，链接会缺符号。
+CONFIG_BT_NIMBLE_HID_SERVICE=y
+# 角色：本机只做外设（被 PC/手机连）与广播者（发广播包）。
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+# 安全：HID 主机普遍要求加密链路，所以开 SMP + LE Secure Connections + legacy 兼容；
+# 绑定记录存 NVS（重启后不用重新配对，NVS 已在 app_main 里初始化）。
+CONFIG_BT_NIMBLE_SECURITY_ENABLE=y
+CONFIG_BT_NIMBLE_SM_SC=y
+CONFIG_BT_NIMBLE_SM_LEGACY=y
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+# 键盘只需要同时连 1 台主机：连接数从默认 3 降到 1，省 RAM。
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+# WiFi 与 BLE 共用 2.4GHz 射频：软件共存必须开（本项目 WiFi 一直在跑）。
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y

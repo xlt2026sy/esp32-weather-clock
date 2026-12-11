@@ -1,0 +1,53 @@
+# ---- ESP-IDF 构建产物 ----
+build/
+build-*/
+firmware/build/
+firmware/build-*/
+managed_components/
+dependencies.lock
+
+# ---- sdkconfig：只保留 sdkconfig.defaults ----
+sdkconfig
+sdkconfig.old
+firmware/sdkconfig
+firmware/sdkconfig.old
+
+# ---- 二进制与调试符号 ----
+*.bin
+*.elf
+*.map
+*.hex
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- 编辑器与系统垃圾 ----
+# 保留可共享的 VS Code 工作区配置，只忽略本机与临时文件
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+
+# ---- mock 服务日志与本地抓包 ----
+logs/
+*.log
+tools/mock_server/*.log
+
+# ---- 密钥：绝不入库（只走 Kconfig / 本地环境变量）----
+secrets.h
+secret*.h
+*.key
+*.pem
+device_key*
+.env
+.env.*
+sdkconfig.secret
+idf_secrets.h

@@ -1,0 +1,109 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "env": {
+      "CCACHE_DISABLE": "1",
+      "PYTHONUTF8": "1"
+    }
+  },
+  "tasks": [
+    {
+      "label": "1 · 门禁 V1（静态检查，约 10 秒）",
+      "detail": "查必需文件、AGENTS.md 链接、接口契约单测；不编译",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\verify.ps1",
+        "-Fast"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "2 · 构建固件（esp32s3）",
+      "detail": "导出 IDF 环境后跑 idf.py build；首次全新构建 6-10 分钟",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\build.ps1"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}/firmware"
+        ]
+      }
+    },
+    {
+      "label": "3 · 烧录（先构建）",
+      "detail": "把固件写到板子；端口在弹窗里填",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\flash.ps1",
+        "-Port",
+        "${input:comPort}"
+      ],
+      "dependsOn": "2 · 构建固件（esp32s3）",
+      "problemMatcher": []
+    },
+    {
+      "label": "4 · 串口监视（Ctrl+] 退出）",
+      "detail": "115200 看启动自检与对时日志",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\monitor.ps1",
+        "-Port",
+        "${input:comPort}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "5 · 完整门禁 V1+V2（含编译）",
+      "detail": "交付前跑这条：退出码 0 才算这一轮可交付",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\scripts\\verify.ps1"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "comPort",
+      "type": "promptString",
+      "description": "串口号（设备管理器里看，例 COM5）",
+      "default": "COM5"
+    }
+  ]
+}
