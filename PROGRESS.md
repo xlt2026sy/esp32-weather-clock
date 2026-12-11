@@ -155,6 +155,7 @@ $env:PYTHONUTF8='1'
 | R3 | 文档追平 BLE HID 真实现与 SNTP 可独立工作：新增 `docs/ble-keyboard.md`（含 4×4 三层键映射表与输入仲裁）；ADR-010 自动仲裁、ADR-011 NimBLE+esp_hid；把 DS3231 统一标为「下一轮接入（本轮无代码）」；坑清单扩到 8 条（新增沙箱死锁、gcc 真实路径、esp_bt.h 来自 esp32c3）；verification 增 V4-B 蓝牙专项 | V1 仍 PASS=3（链接数 9 → **10**，因为新增了一篇文档） |
 | R5 | 蓝牙键入「16 键三层」收口 + 原理文档：字母层改 **15 槽 × 2 页**（`s_alpha_keys = "1234567890*#ABC"`），`B/C` 不再是翻页键、`D` 成为唯一导航键（字母层第 1 页再按回数字/编辑层）；新增 `docs/hid-principles.md`（Usage/报告快照/两帧成因/16 键装 26 字母的约束推导）；`docs/ble-keyboard.md` 键表按代码逐格重写；坑 13/14 入库 | V1 **PASS=3 / FAIL=0 / PENDING=0，exit 0，链接 11/11**；`hid_kb.c` 语法面 `-Werror` exit=0；字母层两页产出 `a..z` 经 Node 复算 PASS（修正前实测只有 25 个字母：`a..m` + 每页各丢一格） |
 | R6 | 补齐两个功能缺口：①对时改异步任务（`time_source_start_sync`），启动不再等 WiFi/SNTP，失败 10s 重试、6h 复核；②新增 `keypad_gpio.c` 真 GPIO 扫描（行拉低/列上拉），CMakeLists 用它替换 stub 并加 `esp_driver_gpio`；③`display_show_message` 后清去重状态，保证断开回时钟时能立即重绘 | `verify.ps1 -Fast` **exit 0（PASS=3 / FAIL=0 / PENDING=0，链接 11/11）**；`time_source.c`/`main.c`/`keypad.c`/`keypad_gpio.c`/`display.c` 语法面全 PASS（xtensa gcc，真 `sdkconfig.h`）；**链接与上板仍未验证** |
+| R7 | 公开发布：GitHub 仓库 xlt2026sy/esp32-weather-clock（public），README 改写为作品集式（两功能 + 原理图/PCB 预览），新增 docs/images/*.png 与 .gitattributes | 已推送：本地 HEAD 与远端 main 的 SHA 一致；raw README 与两张图片均返回 200，仓库页已渲染图片 |
 | R5' | 诚实边界：整工程 11 个文件的 `-fsyntax-only` 复起因沙箱缺 include/管道限制**未跑全**（5 个文件 FAIL 于缺头文件与 `-Werror=unused-parameter`，与本次改动无关）；`hid_kb.c`/`hid_kb_ble.c` 中 `hid_kb.c` PASS，`hid_kb_ble.c` 因缺 `host/ble_gap.h` 路径未过——**链接面仍需 V2** | 不上板、不声称"能跑" |
 
 ## 下一会话怎么接手
