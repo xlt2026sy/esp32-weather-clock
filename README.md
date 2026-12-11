@@ -83,17 +83,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts/monitor.ps1 -Port 
 | `APP_WEATHER_KEY` | 空 | 空 = 内置 mock，不联网 |
 | `APP_BLE_PASSKEY` | 123456 | 6 位配对码（不是密钥） |
 
-## 验证状态（诚实版）
-
-| 级别 | 内容 | 状态 |
-| --- | --- | --- |
-| V1 | 静态检查：文件清单、文档链接、契约单测 21 用例 | ✅ PASS |
-| V2 | 链接构建 | ⏳ 未完成（沙箱构建受限，待本机 `build.ps1`） |
-| V3 | 烧录后串口自检 | ⏳ 硬件未到货 |
-| V4 | 上板人工项（配对、按键、屏显） | ⏳ 硬件未到货 |
-
-> 代码层面的完成度与未验证项都记录在 [PROGRESS.md](PROGRESS.md)；验证方法见 [docs/verification.md](docs/verification.md)。**不把“语法通过”当成“能跑”。**
-
 ## 目录
 
 ```text
